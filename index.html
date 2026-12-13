@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Collectes déchets – Limelette 2026</title>
+<title>Collectes déchets – Limelette 2027</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -199,18 +199,18 @@ select {
 </head>
 <body>
 
-<h1>Collectes des déchets – Limelette 2026</h1>
-<div class="subtitle">Zone 1 — Lundi : déchets résiduels & organiques • PMC & papiers selon calendrier officiel — v1.0</div>
+<h1>Collectes des déchets – Limelette 2027</h1>
+<div class="subtitle">Zone 1 — Sacs blancs et orange : le lundi (sauf jours fériés) • PMC et papiers-cartons : le jeudi en janvier et février, puis le lundi dès mars (sauf reports) — v1.0</div>
 
 <!-- COMPTE À REBOURS -->
 <div class="section-title">Prochaines collectes</div>
 <div class="counters">
   <div class="counter-box">
-    <div class="counter-title">🟠🟤 Résiduels & organiques</div>
+    <div class="counter-title">⚪🟠 Résiduels & organiques</div>
     <div class="counter-value" id="count-resorg">Calcul en cours…</div>
   </div>
   <div class="counter-box">
-    <div class="counter-title">♻️ PMC</div>
+    <div class="counter-title">🔵 PMC</div>
     <div class="counter-value" id="count-pmc">Calcul en cours…</div>
   </div>
   <div class="counter-box">
@@ -250,69 +250,69 @@ select {
 <div id="calendar" class="calendar"></div>
 
 <div class="legend">
-  <span>🟠 Résiduels</span>
-  <span>🟤 Organiques</span>
-  <span>♻️ PMC</span>
+  <span>⚪ Résiduels</span>
+  <span>🟠 Organiques</span>
+  <span>🔵 PMC</span>
   <span>📦 Papiers-cartons</span>
 </div>
 
 <div class="footer">
-  © Pierre Charlier 2025 — v1.0
+  © Pierre Charlier 2027 — v1.0<br>Source : <a href="https://dechets.inbw.be/sites/default/files/2026-12/Calendrier%202027-Ottignies%20LLN.pdf" target="_blank" rel="noopener">Calendrier officiel in BW 2027 (pages 2 et 3)</a>
 </div>
 
 <script>
 // --------- Helpers pour les dates ----------
-const YEAR = 2026;
+const YEAR = 2027;
 
 function isoDate(y, m, d) { // m = 0..11
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
 
-function formatFR(y, m, d) { // 31/01/2026
+function formatFR(y, m, d) { // 31/01/2027
   return `${String(d).padStart(2,'0')}/${String(m+1).padStart(2,'0')}/${y}`;
 }
 
 // icônes
-const ICON_RESIDUELS = "🟠";
-const ICON_ORGANIQUES = "🟤";
-const ICON_PMC = "♻️";
+const ICON_RESIDUELS = "⚪";
+const ICON_ORGANIQUES = "🟠";
+const ICON_PMC = "🔵";
 const ICON_PC = "📦";
 
 // PMC (ligne bleue)
 const pmcByMonth = {
-  0:[3,15,29],
-  1:[12,26],
-  2:[12,26],
-  3:[9,23],
-  4:[7,21],
-  5:[4,18],
-  6:[2,16,30],
-  7:[13,27],
-  8:[10,24],
-  9:[8,22],
-  10:[5,19],
-  11:[3,17,31]
+  0:[14,28],
+  1:[11,25],
+  2:[8,22],
+  3:[5,19],
+  4:[3,15,31],
+  5:[14,28],
+  6:[12,26],
+  7:[9,23],
+  8:[6,20],
+  9:[4,18,30],
+  10:[15,29],
+  11:[13,27]
 };
 
 // Papiers-cartons (ligne beige)
 const paperByMonth = {
-  0:[22],
-  1:[19],
-  2:[19],
-  3:[16],
-  4:[16],
-  5:[11],
-  6:[9],
-  7:[6],
-  8:[3],
-  9:[1,29],
-  10:[26],
-  11:[24]
+  0:[21],
+  1:[18],
+  2:[15],
+  3:[12],
+  4:[10],
+  5:[7],
+  6:[5],
+  7:[2,30],
+  8:[27],
+  9:[25],
+  10:[22],
+  11:[20]
 };
 
 // liste d'événements + index par date
 const events = [];
-const eventsByDate = {};  // { '2026-01-03': [event1,event2] }
+const eventsByDate = {};  // { '2027-01-03': [event1,event2] }
 
 function addEvent(y, m, d, type, detail, icon) {
   const iso = isoDate(y, m, d);
@@ -325,18 +325,29 @@ function addEvent(y, m, d, type, detail, icon) {
 }
 
 // 1) Déchets résiduels & organiques : chaque lundi (zone 1)
+ // Le jour ouvrable suivant pour les lundis fériés (calendrier officiel, p. 2).
+const holidayMondays = {
+  "2027-03-29": "lundi de Pâques",
+  "2027-05-17": "lundi de Pentecôte",
+  "2027-11-01": "Toussaint"
+};
+function dayLabel(m, d) {
+  return ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"][new Date(YEAR,m,d).getDay()];
+}
 for (let m = 0; m < 12; m++) {
   const daysInMonth = new Date(YEAR, m+1, 0).getDate();
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(YEAR, m, d);
     if (dt.getDay() === 1) { // lundi
+      const holiday = holidayMondays[isoDate(YEAR, m, d)];
+      if (holiday) dt.setDate(dt.getDate() + 1);
       addEvent(
         YEAR,
-        m,
-        d,
+        dt.getMonth(),
+        dt.getDate(),
         "Déchets résiduels & organiques",
-        "Collecte du lundi (zone 1)",
-        ICON_RESIDUELS + ICON_ORGANIQUES // 🟠🟤
+        holiday ? "Collecte reportée au mardi (" + holiday + ")" : "Collecte du lundi (zone 1)",
+        ICON_RESIDUELS + ICON_ORGANIQUES // ⚪🟠
       );
     }
   }
@@ -345,14 +356,14 @@ for (let m = 0; m < 12; m++) {
 // 2) PMC
 for (let m = 0; m < 12; m++) {
   (pmcByMonth[m] || []).forEach(day => {
-    addEvent(YEAR, m, day, "PMC", "Collecte PMC", ICON_PMC);
+    addEvent(YEAR, m, day, "PMC", dayLabel(m, day) + " — Collecte PMC", ICON_PMC);
   });
 }
 
 // 3) Papiers-cartons
 for (let m = 0; m < 12; m++) {
   (paperByMonth[m] || []).forEach(day => {
-    addEvent(YEAR, m, day, "Papiers-cartons", "Collecte papiers-cartons", ICON_PC);
+    addEvent(YEAR, m, day, "Papiers-cartons", dayLabel(m, day) + " — Collecte papiers-cartons", ICON_PC);
   });
 }
 
@@ -405,11 +416,7 @@ const firstIso = sortedEvents[0].iso;
 const lastIso  = sortedEvents[sortedEvents.length - 1].iso;
 
 let upcomingEvents;
-if (todayIso > firstIso && todayIso <= lastIso) {
-  upcomingEvents = sortedEvents.filter(e => e.iso >= todayIso);
-} else {
-  upcomingEvents = [...sortedEvents];
-}
+upcomingEvents = sortedEvents.filter(e => e.iso >= todayIso);
 
 let showingAll = false; // par défaut : seulement les prochaines
 
